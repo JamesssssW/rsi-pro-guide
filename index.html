@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSI_PRO｜RSI 價量趨勢全能版 — 互動說明書與實戰指南</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('rsi_pro_theme');
+        if (saved === 'light') document.documentElement.classList.add('light');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --border: #263248;
+      --primary: #0ea5e9;
+      --primary-foreground: #04131c;
+      --secondary: #1e293b;
+      --muted-foreground: #94a3b8;
+    }
+    html.light {
+      color-scheme: light;
+      --background: #f1f5f9;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --muted-foreground: #475569;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .tab-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    canvas { display: block; touch-action: pan-y; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">RSI_PRO</span>
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">零未來函數</span>
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">富途牛牛實戰手冊</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold mt-2 tracking-tight">RSI 價量趨勢全能版｜互動說明書與實戰指南</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+            結合 <strong class="text-[var(--foreground)]">RSI 動能</strong>、<strong class="text-[var(--foreground)]">TDI 動態通道</strong>、<strong class="text-[var(--foreground)]">靜默 MFI 資金流</strong> 與 <strong class="text-[var(--foreground)]">ADX 趨勢體制</strong> 的多維副圖交易系統
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="themeToggleBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors" aria-label="切換深淺色主題">
+            ☀️ 淺色模式
+          </button>
+          <button id="quickCopyBtn" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            複製富途代碼
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 mt-4 pt-3 border-t border-[var(--border)] overflow-x-auto no-scrollbar whitespace-nowrap" role="tablist">
+        <button data-tab="simulator" class="main-tab tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          1. 實戰情景模擬器
+        </button>
+        <button data-tab="anatomy" class="main-tab tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+          2. 結構拆解與圖例
+        </button>
+        <button data-tab="decision" class="main-tab tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+          3. 訊號分級與決策器
+        </button>
+        <button data-tab="code" class="main-tab tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+          4. 參數調校與完整代碼
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: SCENARIO SIMULATOR ==================== -->
+    <section id="panel-simulator" class="tab-panel space-y-4">
+      <!-- Scenario Selector Pills -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">選擇 6 大經典實戰情景（支援滑鼠懸停查數 + 逐支 K 線重播）</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">提示：在畫布移動滑鼠或手指可查看當日 RSI / MFI / ADX</span>
+        </div>
+        <div id="scenarioButtons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- Canvas & Controls Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Dual-Pane Interactive Canvas -->
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 min-w-0">
+          <!-- Playback & Layer Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
+            <div class="flex items-center gap-1.5">
+              <button id="playBtn" class="px-3 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                ▶ 盤中推演
+              </button>
+              <button id="stepBtn" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                +1 支 K 線
+              </button>
+              <button id="resetBtn" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                顯示全圖
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chkEma" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>EMA10/50</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chkTdi" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>TDI 通道</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input id="chkSignals" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>訊號標籤</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Readout Bar -->
+          <div id="liveReadout" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"></div>
+
+          <!-- Canvas Container -->
+          <div id="simCanvasWrap" class="w-full rounded-lg overflow-hidden border border-[var(--border)]">
+            <canvas id="simCanvas" class="w-full cursor-crosshair"></canvas>
+          </div>
+
+          <!-- Scrub Bar -->
+          <div class="flex items-center gap-3 text-xs">
+            <span class="text-[var(--muted-foreground)] shrink-0">推演進度</span>
+            <input id="barSlider" type="range" min="15" max="60" value="60" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <span id="barCounter" class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0 w-16 text-right">60 / 60</span>
+          </div>
+        </div>
+
+        <!-- Right: Scenario Playbook Panel -->
+        <div class="lg:col-span-4 space-y-3 min-w-0">
+          <div id="scenarioInfoCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+          <div id="scenarioDisciplineCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANATOMY & LEGEND ==================== -->
+    <section id="panel-anatomy" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">互動圖層透視（點擊右側元件，畫布即時高亮對應圖層）</h2>
+            <button id="anatomyShowAll" class="px-2.5 py-1 rounded-md text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+              全部顯示
+            </button>
+          </div>
+          <div id="anatomyCanvasWrap" class="w-full rounded-lg overflow-hidden border border-[var(--border)]">
+            <canvas id="anatomyCanvas" class="w-full"></canvas>
+          </div>
+          <div id="anatomyDetailBox" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm space-y-1.5"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-2.5 min-w-0">
+          <div id="anatomyButtons" class="space-y-2"></div>
+
+          <!-- ADX Ribbon 4-Color Quick Card -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <h3 class="text-sm font-semibold">最底 ADX 四色彩帶速記卡</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="flex items-center gap-2 font-semibold">
+                  <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background:#00C878"></span>
+                  <span>亮綠｜強多單邊</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">ADX ≥ 25 且多頭主導。嚴禁摸頂，頂背自動降級做「▼鈍」，專做「◆順買」。</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="flex items-center gap-2 font-semibold">
+                  <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background:#E04040"></span>
+                  <span>亮紅｜強空單邊</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">ADX ≥ 25 且空頭主導。嚴禁左手接飛刀，見「▲警」必須等「✓買」確認。</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="flex items-center gap-2 font-semibold">
+                  <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background:#1E5847"></span>
+                  <span>深綠｜偏多震盪</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">ADX &lt; 25 且價在 EMA50 上。震盪向上格局，底背馳與順勢買勝率極高。</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="flex items-center gap-2 font-semibold">
+                  <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background:#5A2B2B"></span>
+                  <span>深紅｜偏空震盪</span>
+                </div>
+                <p class="text-[var(--muted-foreground)] mt-1">ADX &lt; 25 且價在 EMA50 下。反彈遇頂背馳與「✓沽」極具逃頂參考價值。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SIGNAL GRADING & DECISION HELPER ==================== -->
+    <section id="panel-decision" class="tab-panel hidden space-y-4">
+      <!-- Interactive 3-Second Decision Simulator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold">盤中 3 秒決策助手</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">點選你在圖表上即時見到的 3 個狀態，系統會輸出對應嘅量化操作紀律與風控建議</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="font-semibold">① 底部 ADX 彩帶顏色</div>
+            <div id="decRibbon" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="font-semibold">② 副圖出現的主訊號</div>
+            <div id="decSignal" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="font-semibold">③ 右側確認 / 風控狀態</div>
+            <div id="decConfirm" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="decResult" class="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2"></div>
+      </div>
+
+      <!-- Full Signal Reference Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-base font-semibold">完整訊號分級總表（按優先級排序）</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[640px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">訊號標籤</th>
+                <th class="py-2 pr-3 font-medium">級別</th>
+                <th class="py-2 pr-3 font-medium">觸發核心條件</th>
+                <th class="py-2 font-medium">實戰應對策略</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#00FF99">★S底</span> / <span style="color:#FF2E63">★S頂</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">S 級三合一</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">非強逆勢 + RSI 真破位背馳 + 靜默 MFI 資金共振 + 觸及 TDI 動態布林極值</td>
+                <td class="py-2.5">最高質量反轉預警；配合 <strong class="text-[var(--foreground)]">✓買 / ✓沽</strong> 落地時作為主力波段進出場點</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#00E5CC">★量底</span> / <span style="color:#FF6666">★量頂</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs border border-[var(--border)]">A 級量價</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">非強逆勢 + RSI 背馳 + 靜默 MFI 資金流同步背馳（主力暗中吸籌／派發）</td>
+                <td class="py-2.5">個股／ETF 極具參考價值；等右側確認或主圖關鍵支撐阻力確認出手</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#66FF88">★極底</span> / <span style="color:#FF9966">★極頂</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs border border-[var(--border)]">A- 級極值</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">非強逆勢 + RSI 背馳 + 觸及 TDI ±1.618σ 統計極端通道（無量指數同樣有效）</td>
+                <td class="py-2.5">適用於大市指數、期貨、外匯或無量共振時的超跌／超漲反轉部署</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#00E5A0">◆順買</span> / <span style="color:#FF8844">◆順沽</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs border border-[var(--border)]">順勢核心</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">大趨勢完整（EMA50＋基準線同向），價未破前低／高但 RSI 徹底洗盤重置（隱藏背馳）</td>
+                <td class="py-2.5">強勢股回調加倉／弱勢股反彈逃生，勝率與趨勢延續性往往高於逆勢摸底</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#00FFCC">✓買</span> / <span style="color:#FF6699">✓沽</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs border border-[var(--border)]">右側執行</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">背馳未失效下落地：✓買為上穿紅虛線；✓沽須排除強多鈍化＋跌穿 EMA10＋RSI&lt;65</td>
+                <td class="py-2.5">真正扣動扳機的執行訊號，大幅過濾左側過早抄底及牛市高位橫盤假沽</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#EAB308">▲底</span> / <span>▼頂</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs border border-[var(--border)]">B 級標準</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">一般常規 RSI 背馳（未達 MFI 共振或 TDI 極值）</td>
+                <td class="py-2.5">列入觀察，必須結合主圖 K 線型態（如吞沒、長影線）及右側確認才動作</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#B89B00">▲警</span> / <span style="color:#9CA3AF">▼鈍</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs border border-[var(--border)]">逆勢警告</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">ADX ≥ 25 強單邊行情下出現的逆勢背馳</td>
+                <td class="py-2.5">提醒「切忌重倉逆勢」：▼鈍只收緊移動止盈不盲目賣飛；▲警未見 ✓買不接飛刀</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold"><span style="color:#FF3366">✕</span></td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded text-xs font-semibold" style="background:rgba(255,51,102,0.16);color:#FF3366">強制風控</span></td>
+                <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">有效背馳後 10 支 K 線內，RSI 反向打穿第 2 轉折點</td>
+                <td class="py-2.5">代表背馳結構徹底失敗（常引發加速殺跌或軋空），果斷執行止損紀律</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PARAMS & FULL CODE ==================== -->
+    <section id="panel-code" class="tab-panel hidden space-y-4">
+      <!-- Parameter Presets -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">參數表配置方案（富途 6 參數一鍵對照）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">點擊不同交易風格，即時查看對應的富途參數表建議設定</p>
+          </div>
+          <div id="presetButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        <div id="presetNote" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]"></div>
+      </div>
+
+      <!-- Full Futu Script -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">富途牛牛完整公式代碼（RSI_PRO 最終定稿版）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">指標縮寫填 <code class="font-mono text-[var(--foreground)]">RSI_PRO</code>｜指標名稱填 <code class="font-mono text-[var(--foreground)]">RSI 價量趨勢全能版</code>｜對象選「副圖」</p>
+          </div>
+          <button id="copyFormulaBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            複製完整公式
+          </button>
+        </div>
+        <pre id="formulaCode" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono overflow-x-auto leading-relaxed max-h-96 overflow-y-auto"></pre>
+      </div>
+
+      <!-- Futu Indicator Description -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold">富途「指標說明」欄快捷備忘</h2>
+          <button id="copyDescBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+            複製指標說明
+          </button>
+        </div>
+        <pre id="descCode" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="text-xs text-[var(--muted-foreground)] text-center pb-2">
+      RSI_PRO 實戰互動手冊 · 技術指標屬於輔助決策工具，實盤必須配合主圖支撐阻力、大市環境及嚴格倉位止損管理。
+    </footer>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. EXACT FUTU CODE & DESCRIPTION TEXT
+  // =========================================================================
+  const FUTU_CODE = `{參數表維持原本 6 個即可：N=14, OB=70, OS=30, LB=10, MIND=5, MAXD=50}
+
+{=== 1. 核心引擎：RSI + 靜默 MFI 資金流 + TDI 動態通道 + Wilder ADX(14) ===}
+LC:=REF(CLOSE,1);
+TEMP1:=MAX(CLOSE-LC,0);
+TEMP2:=ABS(CLOSE-LC);
+RSI_VAL:=SMA(TEMP1,N,1)/MAX(SMA(TEMP2,N,1),0.00001)*100;
+
+TYP:=(HIGH+LOW+CLOSE)/3;
+MF_RAW:=TYP*VOL;
+POS_MF:=SUM(IF(TYP>REF(TYP,1),MF_RAW,0),N);
+NEG_MF:=SUM(IF(TYP<REF(TYP,1),MF_RAW,0),N);
+HAS_VOL:=SUM(VOL,N)>0;
+MFI_VAL:=IF(POS_MF+NEG_MF>0,100*POS_MF/(POS_MF+NEG_MF),50);
+
+TDI_SIG:=MA(RSI_VAL,7);
+TDI_BASE:=MA(RSI_VAL,34);
+TDI_STD:=STD(RSI_VAL,34);
+TDI_UP:=MIN(TDI_BASE+1.618*TDI_STD,100);
+TDI_DN:=MAX(TDI_BASE-1.618*TDI_STD,0);
+
+TR1:=MAX(MAX(HIGH-LOW,ABS(HIGH-LC)),ABS(LC-LOW));
+HD_R:=HIGH-REF(HIGH,1);
+LD_R:=REF(LOW,1)-LOW;
+DMP:=SMA(IF(HD_R>0 AND HD_R>LD_R,HD_R,0),14,1);
+DMM:=SMA(IF(LD_R>0 AND LD_R>HD_R,LD_R,0),14,1);
+ATR14:=SMA(TR1,14,1);
+PDI:=DMP*100/MAX(ATR14,0.00001);
+MDI:=DMM*100/MAX(ATR14,0.00001);
+DX:=ABS(PDI-MDI)/MAX(PDI+MDI,0.00001)*100;
+ADX_VAL:=SMA(DX,14,1);
+
+EMA10:=EMA(CLOSE,10);
+EMA50:=EMA(CLOSE,50);
+強多單邊:=ADX_VAL>=25 AND PDI>=MDI;
+強空單邊:=ADX_VAL>=25 AND MDI>PDI;
+偏多震盪:=ADX_VAL<25 AND CLOSE>EMA50;
+偏空震盪:=ADX_VAL<25 AND CLOSE<=EMA50;
+多頭環境:=CLOSE>EMA50 AND TDI_BASE>=48 AND 強空單邊=0;
+空頭環境:=CLOSE<EMA50 AND TDI_BASE<=52 AND 強多單邊=0;
+
+{=== 2. 視覺底層：TDI 通道陰影 + 超買超賣填色 + 底部純淨 ADX 彩帶 ===}
+DRAWBAND(TDI_UP,RGB(24,38,54),TDI_DN,RGB(24,38,54));
+DRAWBAND(MAX(RSI_VAL,OB),RGB(110,60,35),OB,RGB(0,0,0));
+DRAWBAND(OS,RGB(30,85,95),MIN(RSI_VAL,OS),RGB(0,0,0));
+STICKLINE(強多單邊,0,2.5,3.5,0),COLOR00C878;
+STICKLINE(強空單邊,0,2.5,3.5,0),COLORE04040;
+STICKLINE(偏多震盪,0,2.5,3.5,0),COLOR1E5847;
+STICKLINE(偏空震盪,0,2.5,3.5,0),COLOR5A2B2B;
+
+{=== 3. 所有線條具明確名稱；基準線與訊號線改為柔和虛線 ===}
+超買線:OB,DOTLINE,COLOR606060;
+超賣線:OS,DOTLINE,COLOR606060;
+中軸:50,DOTLINE,COLOR404040;
+通道上軌:TDI_UP,COLOR3D5A73;
+通道下軌:TDI_DN,COLOR3D5A73;
+基準線:TDI_BASE,DOTLINE,COLORB8860B;
+訊號線:TDI_SIG,DOTLINE,COLORCC5555;
+RSI14:RSI_VAL,COLOR0CAEE6,LINETHICK2;
+
+{=== 4. 基礎輔助變數 ===}
+PRE_RSI:=REF(RSI14,1);
+LOW3:=LLV(LOW,3);
+HIGH3:=HHV(HIGH,3);
+CL3:=LLV(CLOSE,3);
+CH3:=HHV(CLOSE,3);
+MFI_L3:=LLV(MFI_VAL,3);
+MFI_H3:=HHV(MFI_VAL,3);
+RSI_STD:=STD(RSI14,20);
+RSI_VOL:=MAX(RSI_STD*0.12,0.5);
+WAVE_MIN:=MAX(RSI_STD*0.4,3);
+
+{=== 5. 常規底背馳（8 支 K 線冷卻 + 極簡標籤放線下） ===}
+B50_UP:=BARSLAST(RSI14>=50);
+S50_B:=REF(B50_UP,1);
+W_BOT:=IF(S50_B>=1,MIN(MAX(S50_B+1,LB),MAXD),LB);
+主超賣谷:=PRE_RSI<=LLV(RSI14,W_BOT) AND RSI14>PRE_RSI AND (PRE_RSI<OS OR PRE_RSI<REF(TDI_DN,1)) AND PRE_RSI<50;
+局部波谷:=PRE_RSI=LLV(RSI14,4) AND RSI14>PRE_RSI AND PRE_RSI<50;
+A1:=BARSLAST(REF(主超賣谷,1));
+A1_LEN:=IF(A1>=0,MIN(A1+1,MAXD),1);
+A1_O1:=IF(A1>=0,MIN(A1+1,MAXD+2),1);
+A1_O2:=IF(A1>=0,MIN(A1+2,MAXD+3),1);
+底區間高:=HHV(RSI14,A1_LEN);
+底結構有效:=底區間高<OB AND 底區間高>REF(RSI14,A1_O2)+WAVE_MIN;
+底真破位:=(LOW3<REF(LOW3,A1_O1) AND LOW3<=LLV(LOW,A1_LEN)) OR (CL3<REF(CL3,A1_O1) AND CL3<=LLV(CLOSE,A1_LEN));
+原底背馳:=局部波谷 AND A1>=MIND AND A1<=MAXD AND 底結構有效 AND 底真破位 AND PRE_RSI>REF(RSI14,A1_O2) AND (RSI14-PRE_RSI)>=RSI_VOL;
+底背馳:=FILTER(原底背馳,8);
+底背標:=IF(底背馳,1,0);
+底量共振:=HAS_VOL AND MFI_L3>REF(MFI_L3,A1_O1) AND MFI_VAL>=REF(MFI_VAL,1);
+底極值:=PRE_RSI<=REF(TDI_DN,1) OR REF(RSI14,A1_O2)<=REF(TDI_DN,A1_O2);
+底背馳線:DRAWLINE(A1=0,REF(RSI14,2),底背馳,PRE_RSI,0),COLORFFFF00,LINETHICK2;
+DRAWTEXT(底背馳 AND 強空單邊=0 AND 底量共振 AND 底極值,MAX(PRE_RSI-8,6),'★S底'),COLOR00FF99;
+DRAWTEXT(底背馳 AND 強空單邊=0 AND 底量共振 AND 底極值=0,MAX(PRE_RSI-8,6),'★量底'),COLOR00E5CC;
+DRAWTEXT(底背馳 AND 強空單邊=0 AND 底量共振=0 AND 底極值,MAX(PRE_RSI-8,6),'★極底'),COLOR66FF88;
+DRAWTEXT(底背馳 AND 強空單邊=0 AND 底量共振=0 AND 底極值=0,MAX(PRE_RSI-8,6),'▲底'),COLORFFFF00;
+DRAWTEXT(底背馳 AND 強空單邊,MAX(PRE_RSI-8,6),'▲警'),COLORB89B00;
+
+{=== 6. 常規頂背馳（8 支 K 線冷卻 + 極簡標籤放線上） ===}
+B50_DN:=BARSLAST(RSI14<=50);
+S50_T:=REF(B50_DN,1);
+W_TOP:=IF(S50_T>=1,MIN(MAX(S50_T+1,LB),MAXD),LB);
+主超買峰:=PRE_RSI>=HHV(RSI14,W_TOP) AND RSI14<PRE_RSI AND (PRE_RSI>OB OR PRE_RSI>REF(TDI_UP,1)) AND PRE_RSI>50;
+局部波峰:=PRE_RSI=HHV(RSI14,4) AND RSI14<PRE_RSI AND PRE_RSI>50;
+A2:=BARSLAST(REF(主超買峰,1));
+A2_LEN:=IF(A2>=0,MIN(A2+1,MAXD),1);
+A2_O1:=IF(A2>=0,MIN(A2+1,MAXD+2),1);
+A2_O2:=IF(A2>=0,MIN(A2+2,MAXD+3),1);
+頂區間低:=LLV(RSI14,A2_LEN);
+頂結構有效:=頂區間低>OS AND 頂區間低<REF(RSI14,A2_O2)-WAVE_MIN;
+頂真破位:=(HIGH3>REF(HIGH3,A2_O1) AND HIGH3>=HHV(HIGH,A2_LEN)) OR (CH3>REF(CH3,A2_O1) AND CH3>=HHV(CLOSE,A2_LEN));
+原頂背馳:=局部波峰 AND A2>=MIND AND A2<=MAXD AND 頂結構有效 AND 頂真破位 AND PRE_RSI<REF(RSI14,A2_O2) AND (PRE_RSI-RSI14)>=RSI_VOL;
+頂背馳:=FILTER(原頂背馳,8);
+頂背標:=IF(頂背馳,1,0);
+頂量共振:=HAS_VOL AND MFI_H3<REF(MFI_H3,A2_O1) AND MFI_VAL<=REF(MFI_VAL,1);
+頂極值:=PRE_RSI>=REF(TDI_UP,1) OR REF(RSI14,A2_O2)>=REF(TDI_UP,A2_O2);
+頂背馳線:DRAWLINE(A2=0,REF(RSI14,2),頂背馳,PRE_RSI,0),COLORFFFFFF,LINETHICK2;
+DRAWTEXT(頂背馳 AND 強多單邊=0 AND 頂量共振 AND 頂極值,MIN(PRE_RSI+8,95),'★S頂'),COLORFF2E63;
+DRAWTEXT(頂背馳 AND 強多單邊=0 AND 頂量共振 AND 頂極值=0,MIN(PRE_RSI+8,95),'★量頂'),COLORFF6666;
+DRAWTEXT(頂背馳 AND 強多單邊=0 AND 頂量共振=0 AND 頂極值,MIN(PRE_RSI+8,95),'★極頂'),COLORFF9966;
+DRAWTEXT(頂背馳 AND 強多單邊=0 AND 頂量共振=0 AND 頂極值=0,MIN(PRE_RSI+8,95),'▼頂'),COLORFFFFFF;
+DRAWTEXT(頂背馳 AND 強多單邊,MIN(PRE_RSI+8,95),'▼鈍'),COLORAAAAAA;
+
+{=== 7. 右側確認（與背馳上下錯層：✓買放線上、✓沽放線下） ===}
+SIG_UP:=CROSS(RSI14,TDI_SIG);
+PRE_SUP:=REF(SIG_UP,1);
+BD_BAR:=BARSLAST(底背馳);
+BD_LEN:=IF(BD_BAR>=1,MIN(BD_BAR,10),1);
+BD_OFF:=IF(BD_BAR>=1,MIN(BD_BAR+1,15),1);
+未失效底:=BD_BAR=0 OR LLV(RSI14,BD_LEN)>=REF(RSI14,BD_OFF);
+未確認底:=BD_BAR=0 OR HHV(PRE_SUP,BD_LEN)=0;
+確認買:=BD_BAR>=0 AND BD_BAR<=8 AND SIG_UP AND 未失效底 AND 未確認底;
+確認買標:=IF(確認買,1,0);
+DRAWTEXT(確認買,MIN(RSI14+7,94),'✓買'),COLOR00FFCC;
+
+有效頂背:=頂背馳 AND 強多單邊=0;
+賣確認條件:=RSI14<TDI_SIG AND RSI14<65 AND CLOSE<EMA10 AND CLOSE<REF(CLOSE,1);
+PRE_SC:=REF(賣確認條件,1);
+ETD_BAR:=BARSLAST(有效頂背);
+ETD_LEN:=IF(ETD_BAR>=1,MIN(ETD_BAR,10),1);
+ETD_OFF:=IF(ETD_BAR>=1,MIN(ETD_BAR+1,15),1);
+未失效頂:=ETD_BAR=0 OR HHV(RSI14,ETD_LEN)<=REF(RSI14,ETD_OFF);
+未確認頂:=ETD_BAR=0 OR HHV(PRE_SC,ETD_LEN)=0;
+確認沽:=ETD_BAR>=0 AND ETD_BAR<=10 AND 賣確認條件 AND 未失效頂 AND 未確認頂;
+確認沽標:=IF(確認沽,1,0);
+DRAWTEXT(確認沽,MAX(RSI14-7,6),'✓沽'),COLORFF6699;
+
+{=== 8. 順勢隱藏背馳（自動避開同側近 8 支 K 線所有文字，防重疊） ===}
+牛波谷:=PRE_RSI=LLV(RSI14,LB) AND RSI14>PRE_RSI AND PRE_RSI<60;
+局部牛谷:=PRE_RSI=LLV(RSI14,4) AND RSI14>PRE_RSI AND PRE_RSI<55;
+HB:=BARSLAST(REF(牛波谷,1));
+HB_LEN:=IF(HB>=0,MIN(HB+1,MAXD),1);
+HB_O1:=IF(HB>=0,MIN(HB+1,MAXD+2),1);
+HB_O2:=IF(HB>=0,MIN(HB+2,MAXD+3),1);
+原隱底:=多頭環境 AND 局部牛谷 AND HHV(底背標,8)=0 AND HHV(確認沽標,8)=0 AND HB>=MIND AND HB<=MAXD AND HHV(RSI14,HB_LEN)>REF(RSI14,HB_O2)+WAVE_MIN AND LOW3>REF(LOW3,HB_O1) AND CL3>REF(CL3,HB_O1) AND LLV(LOW,HB_LEN)>=REF(LOW3,HB_O1) AND PRE_RSI<REF(RSI14,HB_O2)-1 AND (RSI14-PRE_RSI)>=RSI_VOL;
+隱底:=FILTER(原隱底,10);
+DRAWTEXT(隱底,MAX(PRE_RSI-8,6),'◆順買'),COLOR00E5A0;
+
+熊波峰:=PRE_RSI=HHV(RSI14,LB) AND RSI14<PRE_RSI AND PRE_RSI>40;
+局部熊峰:=PRE_RSI=HHV(RSI14,4) AND RSI14<PRE_RSI AND PRE_RSI>45;
+HT:=BARSLAST(REF(熊波峰,1));
+HT_LEN:=IF(HT>=0,MIN(HT+1,MAXD),1);
+HT_O1:=IF(HT>=0,MIN(HT+1,MAXD+2),1);
+HT_O2:=IF(HT>=0,MIN(HT+2,MAXD+3),1);
+原隱頂:=空頭環境 AND 局部熊峰 AND HHV(頂背標,8)=0 AND HHV(確認買標,8)=0 AND HT>=MIND AND HT<=MAXD AND LLV(RSI14,HT_LEN)<REF(RSI14,HT_O2)-WAVE_MIN AND HIGH3<REF(HIGH3,HT_O1) AND CH3<REF(CH3,HT_O1) AND HHV(HIGH,HT_LEN)<=REF(HIGH3,HT_O1) AND PRE_RSI>REF(RSI14,HT_O2)+1 AND (PRE_RSI-RSI14)>=RSI_VOL;
+隱頂:=FILTER(原隱頂,10);
+DRAWTEXT(隱頂,MIN(PRE_RSI+8,95),'◆順沽'),COLORFF8844;
+
+{=== 9. 背馳失效風控（單字 ✕ 緊貼破位點） ===}
+底失效:=BD_BAR>=1 AND BD_BAR<=10 AND RSI14<REF(RSI14,BD_OFF) AND LLV(PRE_RSI,BD_LEN)>=REF(RSI14,BD_OFF);
+DRAWTEXT(底失效,RSI14,'✕'),COLORFF3366;
+
+頂失效:=ETD_BAR>=1 AND ETD_BAR<=10 AND RSI14>REF(RSI14,ETD_OFF) AND HHV(PRE_RSI,ETD_LEN)<=REF(RSI14,ETD_OFF);
+DRAWTEXT(頂失效,RSI14,'✕'),COLORFF3366;
+
+{=== 10. 靜默讀數放最尾（防止富途 NODRAW 造成懸停標籤錯位） ===}
+MFI14:MFI_VAL,COLORCC66FF,NODRAW;
+ADX14:ADX_VAL,COLOR9A82C2,NODRAW;`;
+
+  const FUTU_DESC = `【RSI_PRO｜RSI 價量趨勢全能版】（零未來函數）
+核心：RSI 動能 + TDI 動態通道 + 靜默 MFI 資金流 + ADX 體制過濾
+
+1. 底部 ADX 彩帶
+• 亮綠：強多單邊（ADX≥25，防頂背鈍化，順勢抱倉/做順買）
+• 亮紅：強空單邊（ADX≥25，防接飛刀，見底背必等右側確認）
+• 深綠/深紅：震盪市（ADX<25，價在 EMA50 上/下，背馳勝率最高）
+
+2. 背馳訊號等級（由強至弱）
+• ★S底 / ★S頂：三合一滿分（RSI背馳 + MFI資金共振 + 通道極值）
+• ★量底 / ★量頂：價量雙背馳（MFI資金共振）
+• ★極底 / ★極頂：觸及 TDI 動態布林極值
+• ▲底 / ▼頂：標準常規背馳
+• ▲警 / ▼鈍：強單邊下逆勢警示（不建議逆勢重倉）
+
+3. 右側確認、順勢與風控
+• ✓買 / ✓沽：右側落地確認（✓沽須同時跌穿 EMA10 及 RSI<65）
+• ◆順買 / ◆順沽：順勢隱藏背馳（趨勢回調加倉／反彈減倉）
+• ✕：背馳後 10 支 K 線內反向打穿轉折點，代表背馳失效止損
+
+4. 建議參數：N=14, OB=70, OS=30, LB=10, MIND=5, MAXD=50`;
+
+  document.getElementById('formulaCode').textContent = FUTU_CODE;
+  document.getElementById('descCode').textContent = FUTU_DESC;
+
+  function copyText(text, btn, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => flashBtn(btn, label)).catch(() => fallbackCopy(text, btn, label));
+    } else {
+      fallbackCopy(text, btn, label);
+    }
+  }
+  function fallbackCopy(text, btn, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    flashBtn(btn, label);
+  }
+  function flashBtn(btn, orig) {
+    btn.textContent = '✓ 已複製';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  }
+  document.getElementById('quickCopyBtn').onclick = (e) => copyText(FUTU_CODE, e.target, '複製富途代碼');
+  document.getElementById('copyFormulaBtn').onclick = (e) => copyText(FUTU_CODE, e.target, '複製完整公式');
+  document.getElementById('copyDescBtn').onclick = (e) => copyText(FUTU_DESC, e.target, '複製指標說明');
+
+  // =========================================================================
+  // 2. SYNTHETIC OHLCV + AUTHENTIC INDICATOR COMPUTATION ENGINE
+  // =========================================================================
+  function interpolatePath(waypoints, totalBars, wobbleAmp, seed) {
+    let s = seed;
+    const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    const closes = [];
+    for (let i = 0; i < totalBars; i++) {
+      let w0 = waypoints[0], w1 = waypoints[waypoints.length - 1];
+      for (let k = 0; k < waypoints.length - 1; k++) {
+        if (i >= waypoints[k][0] && i <= waypoints[k + 1][0]) {
+          w0 = waypoints[k];
+          w1 = waypoints[k + 1];
+          break;
+        }
+      }
+      const span = Math.max(w1[0] - w0[0], 1);
+      const t = (i - w0[0]) / span;
+      // smoothstep + slight natural noise
+      const st = t * t * (3 - 2 * t);
+      const base = w0[1] + (w1[1] - w0[1]) * (0.65 * t + 0.35 * st);
+      const isAnchor = waypoints.some(w => Math.abs(w[0] - i) <= 1);
+      const noise = isAnchor ? 0 : (rand() - 0.5) * wobbleAmp;
+      closes.push(Math.max(10, base + noise));
+    }
+    return closes;
+  }
+
+  function buildScenarioData(cfg) {
+    const WARMUP = 55;
+    const VIEW = 60;
+    const TOTAL = WARMUP + VIEW;
+    const shiftedWaypoints = [
+      [0, cfg.prePrice],
+      [WARMUP - 1, cfg.waypoints[0][1]],
+      ...cfg.waypoints.map(([x, y]) => [WARMUP + x, y])
+    ];
+    const closes = interpolatePath(shiftedWaypoints, TOTAL, cfg.wobble || 1.4, cfg.seed);
+
+    let s = cfg.seed + 77;
+    const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    const bars = [];
+    for (let i = 0; i < TOTAL; i++) {
+      const prevC = i === 0 ? closes[0] : closes[i - 1];
+      const c = closes[i];
+      const o = prevC + (rand() - 0.5) * (cfg.gap || 0.6);
+      const bodyMax = Math.max(o, c);
+      const bodyMin = Math.min(o, c);
+      const wickScale = cfg.wick || 1.6;
+      const h = bodyMax + (0.2 + rand() * wickScale);
+      const l = Math.max(5, bodyMin - (0.2 + rand() * wickScale));
+      // Volume shaping for realistic MFI behavior
+      let vol = 1000 + Math.abs(c - o) * 260 + rand() * 500;
+      const viewIdx = i - WARMUP;
+      if (cfg.volBoost && viewIdx >= 0) {
+        vol *= cfg.volBoost(viewIdx, c >= o);
+      }
+      bars.push({ o, h, l, c, v: Math.round(vol) });
+    }
+
+    // Compute real EMA10, EMA50, RSI14, MFI14, TDI (MA7, MA34, STD34), Wilder ADX14
+    const ema10 = [], ema50 = [], rsi = [], mfi = [], tdiSig = [], tdiBase = [], tdiUp = [], tdiDn = [], adx = [], pdi = [], mdi = [];
+    const k10 = 2 / 11, k50 = 2 / 51;
+    let avgGain = 0, avgLoss = 0;
+    let trS = 0, dmpS = 0, dmmS = 0, adxS = 20;
+    const typ = bars.map(b => (b.h + b.l + b.c) / 3);
+
+    for (let i = 0; i < TOTAL; i++) {
+      const b = bars[i];
+      ema10.push(i === 0 ? b.c : b.c * k10 + ema10[i - 1] * (1 - k10));
+      ema50.push(i === 0 ? b.c : b.c * k50 + ema50[i - 1] * (1 - k50));
+
+      // Wilder RSI(14)
+      const lc = i === 0 ? b.c : bars[i - 1].c;
+      const up = Math.max(b.c - lc, 0);
+      const absD = Math.abs(b.c - lc);
+      if (i === 0) {
+        avgGain = 0.5; avgLoss = 1.0;
+      } else {
+        avgGain = (avgGain * 13 + up) / 14;
+        avgLoss = (avgLoss * 13 + absD) / 14;
+      }
+      const r = avgLoss > 0.00001 ? Math.min(98, Math.max(2, (avgGain / avgLoss) * 100)) : 50;
+      rsi.push(r);
+
+      // MFI(14)
+      let posM = 0, negM = 0;
+      const startM = Math.max(1, i - 13);
+      for (let j = startM; j <= i; j++) {
+        const mf = typ[j] * bars[j].v;
+        if (typ[j] > typ[j - 1]) posM += mf;
+        else if (typ[j] < typ[j - 1]) negM += mf;
+      }
+      mfi.push(posM + negM > 0 ? (100 * posM) / (posM + negM) : 50);
+
+      // TDI MA7, MA34, STD34
+      const s7 = Math.max(0, i - 6);
+      let sum7 = 0;
+      for (let j = s7; j <= i; j++) sum7 += rsi[j];
+      tdiSig.push(sum7 / (i - s7 + 1));
+
+      const s34 = Math.max(0, i - 33);
+      let sum34 = 0;
+      for (let j = s34; j <= i; j++) sum34 += rsi[j];
+      const mean34 = sum34 / (i - s34 + 1);
+      let var34 = 0;
+      for (let j = s34; j <= i; j++) var34 += (rsi[j] - mean34) ** 2;
+      const std34 = Math.sqrt(var34 / (i - s34 + 1));
+      tdiBase.push(mean34);
+      tdiUp.push(Math.min(100, mean34 + 1.618 * std34));
+      tdiDn.push(Math.max(0, mean34 - 1.618 * std34));
+
+      // Wilder ADX(14)
+      const prevH = i === 0 ? b.h : bars[i - 1].h;
+      const prevL = i === 0 ? b.l : bars[i - 1].l;
+      const tr = Math.max(b.h - b.l, Math.abs(b.h - lc), Math.abs(lc - b.l));
+      const hd = b.h - prevH;
+      const ld = prevL - b.l;
+      const dmPlus = (hd > 0 && hd > ld) ? hd : 0;
+      const dmMinus = (ld > 0 && ld > hd) ? ld : 0;
+      if (i === 0) {
+        trS = tr; dmpS = dmPlus; dmmS = dmMinus; adxS = 18;
+      } else {
+        trS = (trS * 13 + tr) / 14;
+        dmpS = (dmpS * 13 + dmPlus) / 14;
+        dmmS = (dmmS * 13 + dmMinus) / 14;
+      }
+      const p = trS > 0.00001 ? (dmpS * 100) / trS : 0;
+      const m = trS > 0.00001 ? (dmmS * 100) / trS : 0;
+      const dx = (p + m) > 0.00001 ? (Math.abs(p - m) / (p + m)) * 100 : 0;
+      adxS = (adxS * 13 + dx) / 14;
+      pdi.push(p);
+      mdi.push(m);
+      adx.push(adxS);
+    }
+
+    // Slice the visible 60 bars and apply optional regime override only where specified for crystal-clear pedagogy
+    const view = [];
+    for (let i = 0; i < VIEW; i++) {
+      const idx = WARMUP + i;
+      const b = bars[idx];
+      let adxV = adx[idx];
+      let pdiV = pdi[idx];
+      let mdiV = mdi[idx];
+      if (cfg.adxClamp) {
+        const res = cfg.adxClamp(i, adxV, pdiV, mdiV);
+        adxV = res[0]; pdiV = res[1]; mdiV = res[2];
+      }
+      let regime = 'osc_dn';
+      if (adxV >= 25 && pdiV >= mdiV) regime = 'bull_strong';
+      else if (adxV >= 25 && mdiV > pdiV) regime = 'bear_strong';
+      else if (b.c > ema50[idx]) regime = 'osc_up';
+      else regime = 'osc_dn';
+
+      view.push({
+        i,
+        o: b.o, h: b.h, l: b.l, c: b.c, v: b.v,
+        ema10: ema10[idx], ema50: ema50[idx],
+        rsi: rsi[idx], mfi: mfi[idx],
+        tdiSig: tdiSig[idx], tdiBase: tdiBase[idx],
+        tdiUp: tdiUp[idx], tdiDn: tdiDn[idx],
+        adx: adxV, pdi: pdiV, mdi: mdiV, regime
+      });
+    }
+    return view;
+  }
+
+  // =========================================================================
+  // 3. SIX CLASSIC MARKET SCENARIOS
+  // =========================================================================
+  const SCENARIOS = [
+    {
+      id: 's_bottom',
+      badge: 'S 級抄底',
+      badgeColor: '#00FF99',
+      shortTitle: '情景 1：★S底 + ✓買 黃金抄底',
+      subtitle: '震盪末段破底翻｜價量雙背馳 + 通道極值 + 右側確認',
+      prePrice: 118,
+      waypoints: [
+        [0, 115], [8, 108], [15, 92], [23, 101], [31, 88], [33, 91.5], [37, 97], [46, 106], [59, 114]
+      ],
+      wobble: 1.1, wick: 1.3, seed: 101,
+      volBoost: (i, isUp) => (i >= 12 && i <= 17) ? 1.8 : (i >= 28 && i <= 32 ? (isUp ? 1.9 : 0.65) : (i >= 33 && i <= 39 && isUp ? 1.6 : 1.0)),
+      adxClamp: (i, a, p, m) => {
+        if (i >= 24 && i <= 40) return [Math.min(a, 21.5), p, m];
+        if (i >= 44) return [Math.max(a, 27), 30, 14];
+        return [a, p, m];
+      },
+      divLines: [{ from: 15, to: 31, color: '#FFFF00', type: 'bottom' }],
+      marks: [
+        { bar: 32, text: '★S底', color: '#00FF99', pos: 'below', explain: '第 2 波谷價創 88 新低，但 RSI 與靜默 MFI 同步抬頭且首谷觸及通道下軌 → 觸發滿分三合一「★S底」' },
+        { bar: 34, text: '✓買', color: '#00FFCC', pos: 'above', explain: 'RSI14 正式向上突破紅虛線（訊號線），右側確認落地！主圖同時出現止跌陽線，係標準主進場點' }
+      ],
+      background: '股票經歷兩段式下跌，第 1 浪急殺至超賣區（RSI < 30 且刺穿 TDI 下軌），反彈後再度陰跌破底（88 元），但此時 ADX 已跌回 25 以下進入「深紅震盪」，殺跌動能枯竭、縮量破底。',
+      steps: [
+        '第 15 支 K 線：主超賣谷形成，RSI 跌穿 30 與 TDI 下軌，系統鎖定主底錨點。',
+        '第 31–32 支 K 線：股價創新低，但 RSI 高於前谷 + 靜默 MFI 同步抬高，黃線連起並亮起「★S底」。',
+        '第 34 支 K 線：RSI14 上穿紅虛線，彈出「✓買」，右側轉強正式確認。',
+        '第 44 支 K 線起：底部彩帶由深紅轉為深綠再變亮綠，主升波段展開。'
+      ],
+      discipline: {
+        action: '見「★S底」列入核心觀察／輕倉試探；見「✓買」落地後正式建標準倉。',
+        stop: '以第 2 波谷最低價（或副圖一旦出現紅「✕」失效）作為嚴格止損線。',
+        mistake: '散戶常於第 15 支 K 線剛跌破 30 就盲目滿倉抄底，卻被第 2 浪破底掃損。'
+      }
+    },
+    {
+      id: 'bull_dull',
+      badge: '防賣飛',
+      badgeColor: '#00C878',
+      shortTitle: '情景 2：強牛「▼鈍」防賣飛',
+      subtitle: 'ADX ≥ 25 亮綠單邊｜高位背馳自動降級，鎖死假沽',
+      prePrice: 78,
+      waypoints: [
+        [0, 82], [12, 92], [22, 106], [27, 103.5], [34, 111], [38, 109.5], [47, 121], [59, 132]
+      ],
+      wobble: 0.9, wick: 1.1, seed: 202,
+      adxClamp: (i, a, p, m) => (i >= 14 ? [Math.max(a, 29), 34, 12] : [a, p, m]),
+      divLines: [{ from: 22, to: 34, color: '#FFFFFF', type: 'top' }],
+      marks: [
+        { bar: 35, text: '▼鈍', color: '#AAAAAA', pos: 'above', explain: '雖然價創新高而 RSI 略低（出現白線頂背馳），但底部彩帶呈亮綠強多單邊（ADX ≥ 25）→ 自動降級做「▼鈍」，且絕不誤彈「✓沽」' }
+      ],
+      background: '強勢科技龍頭處於主升浪，底部 ADX 彩帶持續亮綠（ADX ≥ 25 且多頭主導），股價沿 EMA10 穩步推升，RSI 長期企穩於 60–80 強勢區間。',
+      steps: [
+        '第 22 支 K 線：第 1 波峰衝上超買區，趨勢強勁。',
+        '第 34–35 支 K 線：股價創 111 新高但 RSI 稍低於前峰，出現傳統頂背馳結構。',
+        '系統防呆介入：因 ADX ≥ 25 屬強多單邊，標籤自動降級為淺灰「▼鈍」；同時股價守穩 EMA10，完全封殺「✓沽」。',
+        '第 39–59 支 K 線：高位消化 3 日後再度拉升近 +20%，成功避開牛市過早清倉。'
+      ],
+      discipline: {
+        action: '見「▼鈍」只做「收緊移動止盈」（例如跌穿 EMA10 先減倉），切忌見頂背就清倉或反手做空。',
+        stop: '以主圖 EMA10／EMA20 作為移動止盈保護線，由市場決定離場而非憑感覺猜頂。',
+        mistake: '用傳統 RSI 一見過 70 或一見頂背就全部沽清，結果錯過最肥美的主升段。'
+      }
+    },
+    {
+      id: 'hidden_buy',
+      badge: '順勢加倉',
+      badgeColor: '#00E5A0',
+      shortTitle: '情景 3：牛市回踩「◆順買」',
+      subtitle: '隱藏牛背馳｜價守 EMA50 不破前低，RSI 徹底洗盤重置',
+      prePrice: 86,
+      waypoints: [
+        [0, 92], [10, 102], [16, 97], [25, 108], [33, 100.5], [35, 103.5], [45, 114], [59, 124]
+      ],
+      wobble: 0.9, wick: 1.2, seed: 303,
+      adxClamp: (i, a, p, m) => (i >= 18 && i <= 38 ? [21, 24, 17] : [Math.max(a, 26), 31, 14]),
+      divLines: [],
+      marks: [
+        { bar: 34, text: '◆順買', color: '#00E5A0', pos: 'below', explain: '股價回調至 100.5（明顯高於第 16 支 K 線的 97，守穩 EMA50），但 RSI 卻比第 16 支 K 線更低 → 隱藏牛背馳「◆順買」，代表浮籌清洗完成' }
+      ],
+      background: '中線多頭格局完整（股價企於 EMA50 上方且金虛線基準線 ≥ 48），股價經歷一次看似嚇人的回踩洗盤，但實質重心不斷抬高。',
+      steps: [
+        '第 16 支 K 線：第一波健康回調低點 97 元，RSI 回落至 48 附近。',
+        '第 25 支 K 線：股價再創 108 新高，確認上升浪結構。',
+        '第 33–34 支 K 線：二次回踩只跌到 100.5（Higher Low），但 RSI 卻壓到比前低更深（Lower Low）後拐頭向上 → 觸發「◆順買」。',
+        '第 35 支 K 線後：動能重置完畢，迅速重啟上升趨勢創新高。'
+      ],
+      discipline: {
+        action: '屬於高勝率順勢加倉／上車位，尤其當回踩位置剛好貼近 EMA50 或前突破平台時最佳。',
+        stop: '設於本次回調低點（或 EMA50）下方約 1.5%–2%，盈虧比極具優勢。',
+        mistake: '散戶見回調時 RSI 跌得多以為「轉熊」而嚇到止損，反而把籌碼送給順勢買盤。'
+      }
+    },
+    {
+      id: 's_top',
+      badge: 'S 級逃頂',
+      badgeColor: '#FF2E63',
+      shortTitle: '情景 4：★S頂 + ✓沽 精準逃頂',
+      subtitle: '升勢轉弱 + 價量頂背 + 跌穿 EMA10 右側確認',
+      prePrice: 90,
+      waypoints: [
+        [0, 96], [14, 118], [21, 111], [29, 122], [31, 119.5], [34, 114.5], [44, 103], [59, 94]
+      ],
+      wobble: 1.0, wick: 1.2, seed: 404,
+      volBoost: (i, isUp) => (i >= 11 && i <= 15 && isUp) ? 1.85 : (i >= 27 && i <= 30 ? (isUp ? 0.55 : 1.7) : (i >= 32 && i <= 37 && !isUp ? 1.65 : 1.0)),
+      adxClamp: (i, a, p, m) => (i >= 22 && i <= 36 ? [Math.min(a, 22), p, m] : (i >= 40 ? [Math.max(a, 28), 13, 31] : [a, p, m])),
+      divLines: [{ from: 14, to: 29, color: '#FFFFFF', type: 'top' }],
+      marks: [
+        { bar: 30, text: '★S頂', color: '#FF2E63', pos: 'above', explain: 'ADX 回落至 25 以下（非強多鈍化），股價創 122 新高但縮量拉升、RSI 與靜默 MFI 同步轉弱 → 亮起滿分「★S頂」' },
+        { bar: 33, text: '✓沽', color: '#FF6699', pos: 'below', explain: '同時滿足：RSI < 訊號線 + RSI < 65 + 收市價跌穿 EMA10 且收跌 → 嚴格右側「✓沽」落地，避開隨後 -20% 跌幅' }
+      ],
+      background: '大升浪尾聲，ADX 開始回落（底部彩帶由亮綠退成深綠震盪），股價勉力再衝 122 新高但量能明顯跟唔上，主力藉新高派發。',
+      steps: [
+        '第 14 支 K 線：主升浪放量見 118 高位，RSI 刺穿超買線及 TDI 上軌。',
+        '第 29–30 支 K 線：股價推上 122 新高，但 RSI 與靜默 MFI 顯著低於前峰，白線連起並亮起「★S頂」。',
+        '第 33 支 K 線：中陰線正式收穿 EMA10，且 RSI 跌落 65 以下並低於紅虛線 → 彈出「✓沽」。',
+        '第 40 支 K 線後：彩帶翻成亮紅強空，股價展開大幅回調。'
+      ],
+      discipline: {
+        action: '見「★S頂」先減倉 1/3 鎖定利潤；見「✓沽」落地（跌穿 EMA10）果斷清倉或開對沖。',
+        stop: '若做空／對沖，止損設於第 2 波峰高點（122）上方或見副圖紅「✕」即走。',
+        mistake: '見新高以為突破追高，無視量能（MFI）背馳與跌穿 EMA10 的雙重逃生訊號。'
+      }
+    },
+    {
+      id: 'invalidation',
+      badge: '風控保命',
+      badgeColor: '#FF3366',
+      shortTitle: '情景 5：熊市「▲警 + ✕」防接飛刀',
+      subtitle: '亮紅強空單邊｜背馳失效紅叉觸發，果斷止損避崩盤',
+      prePrice: 132,
+      waypoints: [
+        [0, 128], [13, 108], [19, 113], [27, 102], [29, 104.5], [32, 97], [43, 84], [59, 75]
+      ],
+      wobble: 1.0, wick: 1.3, seed: 505,
+      adxClamp: (i, a, p, m) => (i >= 10 ? [Math.max(a, 29), 11, 35] : [a, p, m]),
+      divLines: [{ from: 13, to: 27, color: '#FFFF00', type: 'bottom' }],
+      marks: [
+        { bar: 28, text: '▲警', color: '#B89B00', pos: 'below', explain: '雖然形成底背馳，但底部彩帶呈亮紅強空單邊（ADX ≥ 25）→ 降級為「▲警」，警告切忌重倉接飛刀' },
+        { bar: 32, text: '✕', color: '#FF3366', pos: 'on', explain: '4 日後 RSI 反向跌穿第 2 谷低點 → 貼線彈出紅「✕」背馳失效！代表抄底失敗，隨即展開加速殺跌' }
+      ],
+      background: '業績暴雷或熊市主跌浪，底部彩帶一片亮紅（ADX ≥ 25 且空頭主導）。下跌途中偶有 1–2 日微弱死貓彈，極易誘惑散戶進場接飛刀。',
+      steps: [
+        '第 13 支 K 線：第一波急跌見超賣低點 108 元。',
+        '第 27–28 支 K 線：破底至 102 元微彈，雖有底背馳，但因亮紅強空單邊，系統只出暗黃「▲警」提醒克制。',
+        '第 32 支 K 線：未能出現「✓買」，反而長陰破底令 RSI 跌穿前谷 → 系統即刻在線上打出紅「✕」失效警示。',
+        '第 33–59 支 K 線：背馳失敗引發恐慌止損盤湧出，股價再瀉 -22%。'
+      ],
+      discipline: {
+        action: '見「▲警」一律觀望或極輕倉；一旦出現紅「✕」無條件止損離場，絕不溝貨攤平！',
+        stop: '紅「✕」本身就是量化認錯線——背馳失效往往係加速破位前兆。',
+        mistake: '見底背馳被套後唔肯認錯，越跌越溝貨，最終承受毀滅性回撤。'
+      }
+    },
+    {
+      id: 'hidden_sell',
+      badge: '反彈逃生',
+      badgeColor: '#FF8844',
+      shortTitle: '情景 6：熊市反彈「◆順沽」',
+      subtitle: '隱藏熊背馳｜反彈不過前高，但 RSI 衝高耗盡反彈動能',
+      prePrice: 126,
+      waypoints: [
+        [0, 120], [10, 108], [16, 114], [25, 101], [33, 109.5], [35, 106.5], [45, 95], [59, 86]
+      ],
+      wobble: 0.9, wick: 1.2, seed: 606,
+      adxClamp: (i, a, p, m) => (i >= 18 && i <= 38 ? [22, 16, 25] : [Math.max(a, 27), 13, 32]),
+      divLines: [],
+      marks: [
+        { bar: 34, text: '◆順沽', color: '#FF8844', pos: 'above', explain: '空頭環境下反彈至 109.5（低於前高 114，受制 EMA50），但 RSI 卻反彈高於前峰 → 隱藏熊背馳「◆順沽」，代表死貓彈動能耗盡' }
+      ],
+      background: '中線空頭環境（股價受制於 EMA50 下方、金虛線基準線 ≤ 52），每次反彈睇落好似要反轉，其實係套牢盤解套逃生同空頭加倉機會。',
+      steps: [
+        '第 16 支 K 線：第一波反彈受阻於 114 元，RSI 僅彈至 50 附近。',
+        '第 25 支 K 線：股價跌穿前低至 101 元，確認一浪低於一浪。',
+        '第 33–34 支 K 線：反彈只上到 109.5（Lower High），但 RSI 已急衝至高於前峰（Higher High）後拐頭向下 → 觸發「◆順沽」。',
+        '第 35 支 K 線後：反彈正式完結，股價再跌穿 90 元。'
+      ],
+      discipline: {
+        action: '手持套牢多單者趁「◆順沽」減倉解套；順勢做空者配合主圖受阻 EMA50 入場。',
+        stop: '做空止損設於本次反彈高點（或 EMA50）上方。',
+        mistake: '喺空頭反彈強拉兩三日就追入「以為見底」，剛好接喺最後一棒。'
+      }
+    }
+  ];
+
+  const SCENARIO_DATA = {};
+  SCENARIOS.forEach(sc => { SCENARIO_DATA[sc.id] = buildScenarioData(sc); });
+
+  // =========================================================================
+  // 4. THEME HELPER FOR CANVAS
+  // =========================================================================
+  function getCanvasPalette() {
+    const isLight = document.documentElement.classList.contains('light');
+    const cs = getComputedStyle(document.documentElement);
+    const fg = cs.getPropertyValue('--foreground').trim() || (isLight ? '#18181b' : '#f4f4f5');
+    const muted = cs.getPropertyValue('--muted-foreground').trim() || (isLight ? '#71717a' : '#a1a1aa');
+    return {
+      isLight,
+      bg: isLight ? '#fafbfc' : '#0d1117',
+      grid: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)',
+      divider: isLight ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.16)',
+      text: fg,
+      muted,
+      crosshair: isLight ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.35)',
+      tdiFill: isLight ? 'rgba(14,116,144,0.10)' : 'rgba(24,38,54,0.75)',
+      tdiEdge: isLight ? 'rgba(14,116,144,0.38)' : '#3D5A73',
+      obFill: isLight ? 'rgba(180,83,9,0.20)' : 'rgba(110,60,35,0.85)',
+      osFill: isLight ? 'rgba(15,118,110,0.20)' : 'rgba(30,85,95,0.85)',
+      candleUp: '#00B870',
+      candleDn: '#E04040',
+      ema10: isLight ? '#d97706' : '#F5B041',
+      ema50: isLight ? '#7c3aed' : '#A78BFA',
+      rsi: isLight ? '#0284c7' : '#0CAEE6',
+      sig: isLight ? '#dc2626' : '#CC5555',
+      base: isLight ? '#b45309' : '#B8860B',
+      divTop: isLight ? '#1e293b' : '#FFFFFF',
+      divBot: isLight ? '#ca8a04' : '#FFFF00',
+      tooltipBg: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(17,24,39,0.94)',
+      tooltipBorder: isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.18)'
+    };
+  }
+
+  function regimeInfo(regime) {
+    if (regime === 'bull_strong') return { label: '亮綠·強多單邊', color: '#00C878' };
+    if (regime === 'bear_strong') return { label: '亮紅·強空單邊', color: '#E04040' };
+    if (regime === 'osc_up') return { label: '深綠·偏多震盪', color: '#1E5847' };
+    return { label: '深紅·偏空震盪', color: '#5A2B2B' };
+  }
+
+  // =========================================================================
+  // 5. TAB 1: SIMULATOR RENDERING & INTERACTION
+  // =========================================================================
+  let currentScenario = SCENARIOS[0];
+  let visibleBars = 60;
+  let hoverIdx = -1;
+  let playTimer = null;
+
+  const simCanvas = document.getElementById('simCanvas');
+  const simWrap = document.getElementById('simCanvasWrap');
+  const barSlider = document.getElementById('barSlider');
+  const barCounter = document.getElementById('barCounter');
+  const playBtn = document.getElementById('playBtn');
+  const liveReadout = document.getElementById('liveReadout');
+
+  function renderScenarioButtons() {
+    const box = document.getElementById('scenarioButtons');
+    box.innerHTML = '';
+    SCENARIOS.forEach(sc => {
+      const active = sc.id === currentScenario.id;
+      const btn = document.createElement('button');
+      btn.className = `text-left p-2.5 rounded-lg border cursor-pointer transition ${
+        active
+          ? 'border-[var(--primary)] bg-[var(--secondary)]'
+          : 'border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]'
+      }`;
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold truncate">${sc.shortTitle}</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-mono shrink-0" style="background:${sc.badgeColor}22;color:${sc.badgeColor}">${sc.badge}</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1 truncate">${sc.subtitle}</div>
+      `;
+      btn.onclick = () => {
+        stopPlay();
+        currentScenario = sc;
+        visibleBars = 60;
+        barSlider.value = 60;
+        hoverIdx = -1;
+        renderScenarioButtons();
+        renderScenarioInfo();
+        drawSim();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderScenarioInfo() {
+    const sc = currentScenario;
+    const info = document.getElementById('scenarioInfoCard');
+    info.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold">${sc.shortTitle}</h3>
+        <span class="px-2 py-0.5 rounded text-xs font-mono shrink-0" style="background:${sc.badgeColor}22;color:${sc.badgeColor}">${sc.badge}</span>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${sc.background}</p>
+      <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+        <div class="text-xs font-semibold">逐格演變拆解</div>
+        <ol class="space-y-1.5 text-xs text-[var(--muted-foreground)] list-decimal pl-4">
+          ${sc.steps.map(st => `<li class="leading-relaxed">${st}</li>`).join('')}
+        </ol>
+      </div>
+    `;
+    const disc = document.getElementById('scenarioDisciplineCard');
+    disc.innerHTML = `
+      <h3 class="text-sm font-bold">實戰操作紀律</h3>
+      <div class="space-y-2 text-xs">
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold" style="color:#00B870">✓ 進出場策略</div>
+          <p class="text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${sc.discipline.action}</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold" style="color:#0CAEE6">⚑ 止損風控</div>
+          <p class="text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${sc.discipline.stop}</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold" style="color:#E04040">✕ 散戶常見陷阱</div>
+          <p class="text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${sc.discipline.mistake}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateReadout(data, idx) {
+    const safeIdx = Math.max(0, Math.min(visibleBars - 1, idx >= 0 ? idx : visibleBars - 1));
+    const d = data[safeIdx];
+    const reg = regimeInfo(d.regime);
+    liveReadout.innerHTML = `
+      <span>K#${safeIdx + 1}</span>
+      <span>收:<strong class="ml-0.5">${d.c.toFixed(1)}</strong></span>
+      <span style="color:#0CAEE6">RSI14:<strong>${d.rsi.toFixed(1)}</strong></span>
+      <span style="color:#CC66FF">MFI14:<strong>${d.mfi.toFixed(1)}</strong></span>
+      <span style="color:#9A82C2">ADX14:<strong>${d.adx.toFixed(1)}</strong></span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${reg.color}"></span><span>${reg.label}</span></span>
+    `;
+    barCounter.textContent = `${visibleBars} / 60`;
+  }
+
+  function drawSim() {
+    const data = SCENARIO_DATA[currentScenario.id];
+    const pal = getCanvasPalette();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(300, simWrap.clientWidth);
+    const height = width < 480 ? 430 : 490;
+    simCanvas.width = Math.round(width * dpr);
+    simCanvas.height = Math.round(height * dpr);
+    simCanvas.style.height = height + 'px';
+
+    const ctx = simCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    // Background
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const padL = 10, padR = 44, padT = 14, padB = 14;
+    const plotW = width - padL - padR;
+    const topH = Math.round((height - padT - padB) * 0.45);
+    const gapH = 18;
+    const botTop = padT + topH + gapH;
+    const botH = height - botTop - padB;
+    const count = 60;
+    const stepX = plotW / count;
+    const xOf = (i) => padL + (i + 0.5) * stepX;
+
+    // Price scale (over all 60 bars for stable playback)
+    let pMin = Infinity, pMax = -Infinity, vMax = 1;
+    for (let i = 0; i < count; i++) {
+      pMin = Math.min(pMin, data[i].l, data[i].ema50);
+      pMax = Math.max(pMax, data[i].h, data[i].ema50);
+      vMax = Math.max(vMax, data[i].v);
+    }
+    const pPad = (pMax - pMin) * 0.1;
+    pMin -= pPad; pMax += pPad;
+    const yPrice = (p) => padT + topH - ((p - pMin) / (pMax - pMin)) * topH;
+    const yRsi = (v) => botTop + botH - (Math.max(0, Math.min(100, v)) / 100) * botH;
+
+    // Gridlines (Top Pane)
+    ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 3; g++) {
+      const py = padT + (topH * g) / 3;
+      const pv = pMax - ((pMax - pMin) * g) / 3;
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(width - padR, py); ctx.stroke();
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = 'left';
+      ctx.fillText(pv.toFixed(0), width - padR + 5, py + 4);
+    }
+
+    // Pane Divider & Titles
+    ctx.strokeStyle = pal.divider;
+    ctx.beginPath(); ctx.moveTo(0, botTop - gapH / 2); ctx.lineTo(width, botTop - gapH / 2); ctx.stroke();
+    ctx.fillStyle = pal.muted;
+    ctx.textAlign = 'left';
+    ctx.fillText('主圖 K 線 + EMA10(橙) / EMA50(紫)', padL + 4, padT + 12);
+    ctx.fillText('副圖 RSI_PRO（RSI14青 / 訊號紅虛 / 基準金虛 / 底彩帶ADX）', padL + 4, botTop + 11);
+
+    const showEma = document.getElementById('chkEma').checked;
+    const showTdi = document.getElementById('chkTdi').checked;
+    const showSig = document.getElementById('chkSignals').checked;
+
+    // Volume bars (subtle bottom 20% of top pane)
+    for (let i = 0; i < visibleBars; i++) {
+      const d = data[i];
+      const vh = (d.v / vMax) * (topH * 0.22);
+      const bw = Math.max(2, stepX * 0.55);
+      ctx.fillStyle = d.c >= d.o ? 'rgba(0,184,112,0.22)' : 'rgba(224,64,64,0.22)';
+      ctx.fillRect(xOf(i) - bw / 2, padT + topH - vh, bw, vh);
+    }
+
+    // Candlesticks
+    const cw = Math.max(2.5, stepX * 0.58);
+    for (let i = 0; i < visibleBars; i++) {
+      const d = data[i];
+      const x = xOf(i);
+      const col = d.c >= d.o ? pal.candleUp : pal.candleDn;
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, yPrice(d.h));
+      ctx.lineTo(x, yPrice(d.l));
+      ctx.stroke();
+      const yO = yPrice(d.o), yC = yPrice(d.c);
+      ctx.fillRect(x - cw / 2, Math.min(yO, yC), cw, Math.max(1.5, Math.abs(yC - yO)));
+    }
+
+    // EMA10 & EMA50
+    if (showEma) {
+      const drawLine = (key, color, lw) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let i = 0; i < visibleBars; i++) {
+          const x = xOf(i), y = yPrice(data[i][key]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+      drawLine('ema50', pal.ema50, 1.4);
+      drawLine('ema10', pal.ema10, 1.3);
+    }
+
+    // ================= BOTTOM PANE: RSI_PRO =================
+    // TDI Bollinger Band Fill
+    if (showTdi && visibleBars > 1) {
+      ctx.fillStyle = pal.tdiFill;
+      ctx.beginPath();
+      for (let i = 0; i < visibleBars; i++) {
+        const x = xOf(i), y = yRsi(data[i].tdiUp);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let i = visibleBars - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(i), yRsi(data[i].tdiDn));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // TDI edges
+      ctx.strokeStyle = pal.tdiEdge;
+      ctx.lineWidth = 1;
+      ['tdiUp', 'tdiDn'].forEach(k => {
+        ctx.beginPath();
+        for (let i = 0; i < visibleBars; i++) {
+          const x = xOf(i), y = yRsi(data[i][k]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+    }
+
+    // OB (>70) & OS (<30) fills
+    if (visibleBars > 1) {
+      // OB
+      ctx.fillStyle = pal.obFill;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yRsi(70));
+      for (let i = 0; i < visibleBars; i++) ctx.lineTo(xOf(i), yRsi(Math.max(70, data[i].rsi)));
+      ctx.lineTo(xOf(visibleBars - 1), yRsi(70));
+      ctx.closePath();
+      ctx.fill();
+
+      // OS
+      ctx.fillStyle = pal.osFill;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yRsi(30));
+      for (let i = 0; i < visibleBars; i++) ctx.lineTo(xOf(i), yRsi(Math.min(30, data[i].rsi)));
+      ctx.lineTo(xOf(visibleBars - 1), yRsi(30));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Reference dashed lines 70 / 50 / 30
+    [70, 50, 30].forEach(lvl => {
+      const y = yRsi(lvl);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = lvl === 50 ? pal.divider : pal.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(width - padR, y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = 'left';
+      ctx.fillText(String(lvl), width - padR + 6, y + 4);
+    });
+
+    // Bottom ADX 4-color Ribbon (Y = 0 to 3.5 visual height)
+    const ribbonTop = yRsi(4.5);
+    const ribbonH = Math.max(5, yRsi(0) - ribbonTop);
+    for (let i = 0; i < visibleBars; i++) {
+      ctx.fillStyle = regimeInfo(data[i].regime).color;
+      ctx.fillRect(xOf(i) - stepX / 2, ribbonTop, stepX + 0.6, ribbonH);
+    }
+
+    // Dotted TDI Base (Gold) & Signal Line (Red)
+    const drawDotted = (key, color) => {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < visibleBars; i++) {
+        const x = xOf(i), y = yRsi(data[i][key]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    if (showTdi) {
+      drawDotted('tdiBase', pal.base);
+      drawDotted('tdiSig', pal.sig);
+    }
+
+    // Thick Cyan RSI14 Line
+    ctx.strokeStyle = pal.rsi;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < visibleBars; i++) {
+      const x = xOf(i), y = yRsi(data[i].rsi);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Divergence Lines & Signal Labels (only shown once bar reached in playback!)
+    if (showSig) {
+      currentScenario.divLines.forEach(dl => {
+        if (visibleBars - 1 >= dl.to + 1) {
+          // RSI divergence line
+          ctx.strokeStyle = dl.type === 'top' ? pal.divTop : pal.divBot;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(xOf(dl.from), yRsi(data[dl.from].rsi));
+          ctx.lineTo(xOf(dl.to), yRsi(data[dl.to].rsi));
+          ctx.stroke();
+
+          // Matching subtle dashed price comparison line on top pane
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = dl.type === 'top' ? pal.divTop : pal.divBot;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          const p1 = dl.type === 'top' ? data[dl.from].h : data[dl.from].l;
+          const p2 = dl.type === 'top' ? data[dl.to].h : data[dl.to].l;
+          ctx.moveTo(xOf(dl.from), yPrice(p1));
+          ctx.lineTo(xOf(dl.to), yPrice(p2));
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      currentScenario.marks.forEach(m => {
+        if (visibleBars - 1 >= m.bar) {
+          const d = data[m.bar];
+          const x = xOf(m.bar);
+          let y = yRsi(d.rsi);
+          if (m.pos === 'below') y = Math.min(ribbonTop - 5, yRsi(Math.max(d.rsi - 11, 10)));
+          else if (m.pos === 'above') y = Math.max(botTop + 15, yRsi(Math.min(d.rsi + 11, 93)));
+          else y = yRsi(d.rsi) + 4;
+
+          // Subtle halo for contrast on both light/dark
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = pal.bg;
+          ctx.strokeText(m.text, x, y);
+          ctx.fillStyle = (pal.isLight && m.color === '#FFFF00') ? '#b45309' : (pal.isLight && m.color === '#00FF99' ? '#047857' : (pal.isLight && m.color === '#00FFCC' ? '#0f766e' : m.color));
+          ctx.fillText(m.text, x, y);
+
+          // Highlight marker ring on top price candle
+          ctx.strokeStyle = m.color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          const pyMark = m.pos === 'above' ? yPrice(d.h) - 6 : yPrice(d.l) + 6;
+          ctx.arc(x, Math.max(padT + 6, Math.min(padT + topH - 6, pyMark)), 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+    }
+
+    // Crosshair & Floating Explanation Tooltip
+    if (hoverIdx >= 0 && hoverIdx < visibleBars) {
+      const x = xOf(hoverIdx);
+      const d = data[hoverIdx];
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = pal.crosshair;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, height - padB); ctx.stroke();
+      ctx.restore();
+
+      // Highlight dot on RSI
+      ctx.fillStyle = pal.rsi;
+      ctx.beginPath(); ctx.arc(x, yRsi(d.rsi), 4, 0, Math.PI * 2); ctx.fill();
+
+      // Check if hovering near an annotated mark
+      const nearMark = currentScenario.marks.find(m => Math.abs(m.bar - hoverIdx) <= 1 && visibleBars - 1 >= m.bar);
+      if (nearMark) {
+        const boxW = Math.min(270, plotW - 12);
+        const lines = wrapText(ctx, `${nearMark.text}：${nearMark.explain}`, boxW - 16);
+        const boxH = lines.length * 16 + 14;
+        const bx = Math.min(width - padR - boxW - 4, Math.max(padL + 4, x - boxW / 2));
+        const by = padT + 18;
+        ctx.fillStyle = pal.tooltipBg;
+        ctx.strokeStyle = pal.tooltipBorder;
+        ctx.lineWidth = 1;
+        roundRect(ctx, bx, by, boxW, boxH, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = pal.text;
+        ctx.font = '12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        lines.forEach((ln, idx) => ctx.fillText(ln, bx + 8, by + 18 + idx * 16));
+      }
+    }
+
+    updateReadout(data, hoverIdx);
+  }
+
+  function wrapText(ctx, text, maxW) {
+    ctx.font = '12px system-ui, -apple-system, sans-serif';
+    const lines = [];
+    let cur = '';
+    for (const ch of text) {
+      if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function handlePointer(clientX) {
+    const rect = simCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const padL = 10, padR = 44;
+    const plotW = rect.width - padL - padR;
+    const idx = Math.floor(((x - padL) / plotW) * 60);
+    hoverIdx = (idx >= 0 && idx < visibleBars) ? idx : -1;
+    drawSim();
+  }
+  simCanvas.addEventListener('mousemove', e => handlePointer(e.clientX));
+  simCanvas.addEventListener('mouseleave', () => { hoverIdx = -1; drawSim(); });
+  simCanvas.addEventListener('touchmove', e => {
+    if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+  }, { passive: true });
+
+  // Playback Controls
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    playBtn.textContent = '▶ 盤中推演';
+  }
+  playBtn.onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    if (visibleBars >= 60) visibleBars = 15;
+    playBtn.textContent = '⏸ 暫停';
+    playTimer = setInterval(() => {
+      visibleBars++;
+      barSlider.value = visibleBars;
+      drawSim();
+      if (visibleBars >= 60) stopPlay();
+    }, 180);
+  };
+  document.getElementById('stepBtn').onclick = () => {
+    stopPlay();
+    if (visibleBars >= 60) visibleBars = 15;
+    else visibleBars = Math.min(60, visibleBars + 1);
+    barSlider.value = visibleBars;
+    drawSim();
+  };
+  document.getElementById('resetBtn').onclick = () => {
+    stopPlay();
+    visibleBars = 60;
+    barSlider.value = 60;
+    drawSim();
+  };
+  barSlider.oninput = (e) => {
+    stopPlay();
+    visibleBars = Number(e.target.value);
+    drawSim();
+  };
+  ['chkEma', 'chkTdi', 'chkSignals'].forEach(id => {
+    document.getElementById(id).onchange = drawSim;
+  });
+
+  // =========================================================================
+  // 6. TAB 2: INTERACTIVE ANATOMY CANVAS
+  // =========================================================================
+  const ANATOMY_LAYERS = [
+    {
+      id: 'rsi', name: 'RSI14 主線（粗青線）', color: '#0CAEE6',
+      summary: '14 期 Wilder RSI 價格動能主角，範圍鎖定 0–100。',
+      detail: '所有波峰波谷、常規背馳、隱藏背馳同右側確認都以佢做主角。超過 70 填深橙色（超買）、低於 30 填青藍色（超賣）。'
+    },
+    {
+      id: 'tdi_band', name: 'TDI 動態布林通道（深藍陰影）', color: '#3D5A73',
+      summary: '以 34 期 RSI 均線 ± 1.618 倍標準差繪製的統計極端區間。',
+      detail: '自動適應低波幅藍籌同高波幅科技股：觸及通道上下軌代表統計上約 90% 以外嘅極端情緒，係觸發「★極底 / ★S底」嘅核心條件之一。'
+    },
+    {
+      id: 'dashed', name: '訊號線（紅虛線）與 基準線（金虛線）', color: '#CC5555',
+      summary: '7 期 RSI 訊號線負責右側確認；34 期基準線定義中期多空環境。',
+      detail: '轉為柔和虛線避免搶戲：背馳後 RSI 上穿紅虛線觸發「✓買」；跌穿紅虛線且跌穿 EMA10 及 RSI<65 觸發「✓沽」。金虛線企穩 48 以上才允許「◆順買」。'
+    },
+    {
+      id: 'mfi', name: '靜默 MFI 資金流（後台運算不畫線）', color: '#CC66FF',
+      summary: '成交量加權版 RSI，只在左上角顯示數值，專責將背馳升級為 S 級。',
+      detail: '唔畫線保持副圖清爽，但只要底／頂背馳同時見到 MFI 同步背馳，標籤即由普通「▲底」升級做「★量底」或滿分「★S底」；無成交量指數會自動跳過唔報錯。'
+    },
+    {
+      id: 'adx', name: '底部 ADX 四色彩帶（體制開關）', color: '#00C878',
+      summary: '一眼區分「強單邊（亮色）」定「震盪市（暗色）」。',
+      detail: '量化防鈍化核心：ADX ≥ 25 亮綠時封鎖「✓沽」防牛市賣飛；亮紅時把底背降級為「▲警」防接飛刀；深綠／深紅震盪區係背馳勝率最高嘅黃金區間。'
+    },
+    {
+      id: 'signals', name: '背馳連線、分級標籤與紅「✕」風控', color: '#FFFF00',
+      summary: '零未來函數畫線＋上下防撞排版＋10 日內破位即彈紅「✕」。',
+      detail: '黃線＝底背馳、白線＝頂背馳（以波谷／波峰真實數值連線，保證斜率正確）；背馳放線外、「✓買/✓沽」放對面側、紅「✕」緊貼 RSI 破位點提醒強制止損。'
+    }
+  ];
+
+  let selectedLayer = 'all';
+  const anatomyCanvas = document.getElementById('anatomyCanvas');
+  const anatomyWrap = document.getElementById('anatomyCanvasWrap');
+
+  function renderAnatomyUI() {
+    const box = document.getElementById('anatomyButtons');
+    box.innerHTML = '';
+    ANATOMY_LAYERS.forEach(ly => {
+      const active = selectedLayer === ly.id;
+      const btn = document.createElement('button');
+      btn.className = `w-full text-left p-3 rounded-xl border cursor-pointer transition ${
+        active
+          ? 'border-[var(--primary)] bg-[var(--secondary)]'
+          : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'
+      }`;
+      btn.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full shrink-0" style="background:${ly.color}"></span>
+          <span class="text-xs sm:text-sm font-semibold">${ly.name}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">${ly.summary}</p>
+      `;
+      btn.onclick = () => {
+        selectedLayer = (selectedLayer === ly.id) ? 'all' : ly.id;
+        renderAnatomyUI();
+        drawAnatomy();
+      };
+      box.appendChild(btn);
+    });
+
+    const detailBox = document.getElementById('anatomyDetailBox');
+    if (selectedLayer === 'all') {
+      detailBox.innerHTML = `<div class="font-semibold">全圖層總覽模式</div><p class="text-[var(--muted-foreground)]">點擊右側任何一個元件，即可於左側畫布單獨高亮該圖層，並查看佢點樣協同運作。</p>`;
+    } else {
+      const ly = ANATOMY_LAYERS.find(x => x.id === selectedLayer);
+      detailBox.innerHTML = `<div class="font-semibold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${ly.color}"></span>${ly.name}</div><p class="text-[var(--muted-foreground)] leading-relaxed">${ly.detail}</p>`;
+    }
+  }
+  document.getElementById('anatomyShowAll').onclick = () => {
+    selectedLayer = 'all';
+    renderAnatomyUI();
+    drawAnatomy();
+  };
+
+  function drawAnatomy() {
+    const data = SCENARIO_DATA['s_bottom'];
+    const pal = getCanvasPalette();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(280, anatomyWrap.clientWidth);
+    const height = 280;
+    anatomyCanvas.width = Math.round(width * dpr);
+    anatomyCanvas.height = Math.round(height * dpr);
+    anatomyCanvas.style.height = height + 'px';
+
+    const ctx = anatomyCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const padL = 10, padR = 40, padT = 18, padB = 14;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const stepX = plotW / data.length;
+    const xOf = i => padL + (i + 0.5) * stepX;
+    const yOf = v => padT + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
+    const alphaFor = (id) => (selectedLayer === 'all' || selectedLayer === id) ? 1.0 : 0.16;
+
+    // Reference lines
+    [70, 50, 30].forEach(lvl => {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = pal.grid;
+      ctx.beginPath(); ctx.moveTo(padL, yOf(lvl)); ctx.lineTo(width - padR, yOf(lvl)); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = pal.muted;
+      ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText(String(lvl), width - padR + 6, yOf(lvl) + 4);
+    });
+
+    // TDI Band
+    ctx.save();
+    ctx.globalAlpha = alphaFor('tdi_band');
+    ctx.fillStyle = pal.tdiFill;
+    ctx.beginPath();
+    data.forEach((d, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(d.tdiUp)) : ctx.lineTo(xOf(i), yOf(d.tdiUp)));
+    for (let i = data.length - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(data[i].tdiDn));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.tdiEdge; ctx.lineWidth = selectedLayer === 'tdi_band' ? 2 : 1;
+    ['tdiUp', 'tdiDn'].forEach(k => {
+      ctx.beginPath();
+      data.forEach((d, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(d[k])) : ctx.lineTo(xOf(i), yOf(d[k])));
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // ADX Ribbon
+    ctx.save();
+    ctx.globalAlpha = alphaFor('adx');
+    const rTop = yOf(selectedLayer === 'adx' ? 9 : 5);
+    const rH = Math.max(6, yOf(0) - rTop);
+    data.forEach((d, i) => {
+      ctx.fillStyle = regimeInfo(d.regime).color;
+      ctx.fillRect(xOf(i) - stepX / 2, rTop, stepX + 0.6, rH);
+    });
+    ctx.restore();
+
+    // Dashed Base & Signal
+    ctx.save();
+    ctx.globalAlpha = alphaFor('dashed');
+    ctx.setLineDash([4, 3]);
+    [['tdiBase', pal.base], ['tdiSig', pal.sig]].forEach(([k, col]) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = selectedLayer === 'dashed' ? 2.2 : 1.2;
+      ctx.beginPath();
+      data.forEach((d, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(d[k])) : ctx.lineTo(xOf(i), yOf(d[k])));
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Silent MFI Ghost Curve (ONLY highlighted when user clicks MFI layer!)
+    if (selectedLayer === 'mfi') {
+      ctx.save();
+      ctx.strokeStyle = '#CC66FF';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      data.forEach((d, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(d.mfi)) : ctx.lineTo(xOf(i), yOf(d.mfi)));
+      ctx.stroke();
+      ctx.fillStyle = '#CC66FF';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.fillText('MFI14（實盤靜默後台運算，此處透視顯示）', padL + 6, padT + 12);
+      ctx.restore();
+    }
+
+    // RSI14 Main
+    ctx.save();
+    ctx.globalAlpha = alphaFor('rsi');
+    ctx.strokeStyle = pal.rsi;
+    ctx.lineWidth = selectedLayer === 'rsi' ? 3 : 2.1;
+    ctx.beginPath();
+    data.forEach((d, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(d.rsi)) : ctx.lineTo(xOf(i), yOf(d.rsi)));
+    ctx.stroke();
+    ctx.restore();
+
+    // Signals
+    ctx.save();
+    ctx.globalAlpha = alphaFor('signals');
+    ctx.strokeStyle = pal.divBot;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(xOf(15), yOf(data[15].rsi));
+    ctx.lineTo(xOf(31), yOf(data[31].rsi));
+    ctx.stroke();
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.isLight ? '#047857' : '#00FF99';
+    ctx.fillText('★S底', xOf(32), yOf(Math.max(12, data[32].rsi - 12)));
+    ctx.fillStyle = pal.isLight ? '#0f766e' : '#00FFCC';
+    ctx.fillText('✓買', xOf(34), yOf(Math.min(92, data[34].rsi + 12)));
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 7. TAB 3: INTERACTIVE 3-SECOND DECISION HELPER
+  // =========================================================================
+  const DEC_STATE = { ribbon: 'osc_dn', signal: 's_bot', confirm: 'yes_buy' };
+  const RIBBON_OPTS = [
+    { id: 'bull_strong', label: '亮綠·強多', color: '#00C878' },
+    { id: 'bear_strong', label: '亮紅·強空', color: '#E04040' },
+    { id: 'osc_up', label: '深綠·偏多震', color: '#1E5847' },
+    { id: 'osc_dn', label: '深紅·偏空震', color: '#5A2B2B' }
+  ];
+  const SIGNAL_OPTS = [
+    { id: 's_bot', label: '★S底 / ★量底' },
+    { id: 'bot', label: '★極底 / ▲底' },
+    { id: 'warn_bot', label: '▲警（強空底）' },
+    { id: 'hid_buy', label: '◆順買' },
+    { id: 's_top', label: '★S頂 / ★量頂' },
+    { id: 'dull_top', label: '▼鈍（強多頂）' },
+    { id: 'hid_sell', label: '◆順沽' },
+    { id: 'fail', label: '✕（失效紅叉）' }
+  ];
+  const CONFIRM_OPTS = [
+    { id: 'none', label: '暫未見到 ✓買 / ✓沽' },
+    { id: 'yes_buy', label: '已出現 ✓買（上穿紅虛線）' },
+    { id: 'yes_sell', label: '已出現 ✓沽（跌穿 EMA10）' }
+  ];
+
+  function renderDecisionUI() {
+    const mkBtns = (containerId, list, key) => {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      list.forEach(item => {
+        const active = DEC_STATE[key] === item.id;
+        const b = document.createElement('button');
+        b.className = `px-2.5 py-2 rounded-md border text-left cursor-pointer flex items-center gap-1.5 ${
+          active ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'
+        }`;
+        b.innerHTML = (item.color ? `<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${item.color}"></span>` : '') + `<span class="truncate">${item.label}</span>`;
+        b.onclick = () => { DEC_STATE[key] = item.id; renderDecisionUI(); };
+        el.appendChild(b);
+      });
+    };
+    mkBtns('decRibbon', RIBBON_OPTS, 'ribbon');
+    mkBtns('decSignal', SIGNAL_OPTS, 'signal');
+    mkBtns('decConfirm', CONFIRM_OPTS, 'confirm');
+
+    const { ribbon, signal, confirm } = DEC_STATE;
+    let verdict = '', size = '', plan = '', accent = '#0CAEE6';
+
+    if (signal === 'fail') {
+      verdict = '強制風控：立即止損／離場';
+      size = '建議倉位：0%（清倉認錯）';
+      plan = '背馳後 10 支 K 線內反向打穿第 2 轉折點，代表原本結構徹底失效，後續極易出現加速破位或軋空。不要攤平，先離場保護本金。';
+      accent = '#FF3366';
+    } else if (signal === 'warn_bot' || (ribbon === 'bear_strong' && (signal === 's_bot' || signal === 'bot'))) {
+      if (confirm === 'yes_buy') {
+        verdict = '強空反抽試探（輕倉博反彈）';
+        size = '建議倉位：1/3 輕倉';
+        plan = '亮紅強空單邊下見到「✓買」確認，可小注博技術反彈，目標先睇 EMA10 / EMA50 阻力，一旦出現紅「✕」或破前低立即止損。';
+        accent = '#EAB308';
+      } else {
+        verdict = '高度戒備：嚴禁左手接飛刀';
+        size = '建議倉位：0%（先觀望）';
+        plan = 'ADX ≥ 25 空頭單邊強勢，底背馳極易失效。放入觀察名單，必須耐心等「✓買」右側落地先考慮輕倉出手。';
+        accent = '#E04040';
+      }
+    } else if (signal === 'dull_top' || (ribbon === 'bull_strong' && signal === 's_top')) {
+      verdict = '牛市高位鈍化：切忌盲目賣飛';
+      size = '建議倉位：續抱 70%–100%（收緊移動止盈）';
+      plan = '亮綠強多單邊下出現「▼鈍」屬於強勢消化，系統已鎖定不出假「✓沽」。將移動止盈上移至 EMA10 下方，未正式破位前唔好過早清倉或做空。';
+      accent = '#00C878';
+    } else if (signal === 's_bot') {
+      if (confirm === 'yes_buy') {
+        verdict = 'A+ 滿分抄底機會：主進場點落地';
+        size = '建議倉位：標準主倉（70%–100%）';
+        plan = '價量（MFI）＋動能（RSI）雙重共振且非強空單邊，加上「✓買」右側確認落地。止損設於第 2 波谷低點下方或紅「✕」位置，博弈波段主升。';
+        accent = '#00FF99';
+      } else {
+        verdict = '頂級抄底預警：準備進場';
+        size = '建議倉位：試探 20%–30%，留彈藥等 ✓買';
+        plan = '結構已達最高級別，可先落小注試探，等隨後 1–8 支 K 線出現「✓買」右側確認後再加足標準倉位。';
+        accent = '#00E5CC';
+      }
+    } else if (signal === 'bot') {
+      if (confirm === 'yes_buy') {
+        verdict = '標準右側買點確認';
+        size = '建議倉位：半倉至標準倉（50%–70%）';
+        plan = '常規背馳配合「✓買」落地，若主圖同時企穩關鍵支撐位或出現陽線吞沒，勝率進一步提升；嚴格以波谷低點止損。';
+        accent = '#0CAEE6';
+      } else {
+        verdict = '初步底背觀察期';
+        size = '建議倉位：觀望為主（0%–20%）';
+        plan = '欠缺 MFI 價量共振且未見右側確認，建議等「✓買」出現或主圖止跌 K 線確認再落手。';
+        accent = '#EAB308';
+      }
+    } else if (signal === 'hid_buy') {
+      verdict = '高勝率順勢加倉／上車位';
+      size = '建議倉位：標準順勢倉（50%–80%）';
+      plan = '大趨勢完好下完成動能洗盤，特別適合強勢股回踩 EMA50 或前突破位時順勢買入；止損設於本次回調低點下方，盈虧比極佳。';
+      accent = '#00E5A0';
+    } else if (signal === 's_top') {
+      if (confirm === 'yes_sell') {
+        verdict = '最高級逃頂確認：果斷減倉／離場';
+        size = '建議倉位：減至 0%–20%（或順勢對沖）';
+        plan = '非強多鈍化下出現價量頂背，且收市已跌穿 EMA10 觸發「✓沽」，代表高位派發轉為真正破位，果斷鎖定利潤避開大回調。';
+        accent = '#FF2E63';
+      } else {
+        verdict = '高位警戒：先鎖定部分利潤';
+        size = '建議倉位：先減倉 30%–50%，其餘盯緊 EMA10';
+        plan = '出現價量頂背代表上攻動力明顯衰竭，先落袋一半安心，若數日內收穿 EMA10 彈出「✓沽」即全面離場。';
+        accent = '#FF6666';
+      }
+    } else if (signal === 'hid_sell') {
+      verdict = '空頭反彈尾聲：套牢逃生／順勢沽壓';
+      size = '建議倉位：多單逢高減倉；空單輕至標準倉';
+      plan = '弱勢格局下反彈耗盡動能（高點下移而 RSI 衝高），切忌追高接盤；多單趁機減磅，做空者以反彈高點為止損。';
+      accent = '#FF8844';
+    }
+
+    document.getElementById('decResult').innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-sm sm:text-base font-bold" style="color:${accent}">${verdict}</div>
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold border border-[var(--border)]">${size}</span>
+      </div>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${plan}</p>
+    `;
+  }
+
+  // =========================================================================
+  // 8. TAB 4: PARAMETER PRESETS
+  // =========================================================================
+  const PRESETS = [
+    {
+      id: 'swing', name: '日線波段（標準推薦）',
+      vals: { N: 14, OB: 70, OS: 30, LB: 10, MIND: 5, MAXD: 50 },
+      note: '適合大多數港美股、ETF 及大市指數日線波段，平衡訊號數量與準確度，係實戰默認最佳起點。'
+    },
+    {
+      id: 'tech', name: '高波幅科技股（TSLA/NVDA）',
+      vals: { N: 14, OB: 75, OS: 25, LB: 12, MIND: 6, MAXD: 55 },
+      note: '高波幅股極易長駐 70 以上或 30 以下，把 OB/OS 放寬至 75/25 可大幅減少過早觸發雜訊。'
+    },
+    {
+      id: 'intraday', name: '短線 15–30 分鐘（期指/日內）',
+      vals: { N: 12, OB: 70, OS: 30, LB: 8, MIND: 5, MAXD: 40 },
+      note: '縮短 N 與 LB 提高靈敏度，MAXD 收窄至 40 防止跨日跳空把昨日波段誤配成今日背馳。'
+    },
+    {
+      id: 'bluechip', name: '低波幅藍籌／高息股',
+      vals: { N: 14, OB: 65, OS: 35, LB: 10, MIND: 5, MAXD: 50 },
+      note: '銀行、公用股很少跌穿 30 或衝破 70，收緊至 65/35（配搭 TDI 動態布林通道）可捕捉更多波段轉折。'
+    }
+  ];
+  const PARAM_META = {
+    N: 'RSI / MFI 計算週期',
+    OB: '靜態超買參考線',
+    OS: '靜態超賣參考線',
+    LB: '第 1 主波谷/峰回看期',
+    MIND: '兩轉折點最少相距 K 線',
+    MAXD: '兩轉折點最多相距 K 線'
+  };
+  let activePreset = PRESETS[0];
+
+  function renderPresets() {
+    const btns = document.getElementById('presetButtons');
+    btns.innerHTML = '';
+    PRESETS.forEach(p => {
+      const act = p.id === activePreset.id;
+      const b = document.createElement('button');
+      b.className = `px-2.5 py-1.5 rounded-md text-xs border cursor-pointer ${
+        act ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'border-[var(--border)] hover:bg-[var(--secondary)]'
+      }`;
+      b.textContent = p.name;
+      b.onclick = () => { activePreset = p; renderPresets(); };
+      btns.appendChild(b);
+    });
+
+    const grid = document.getElementById('presetGrid');
+    grid.innerHTML = Object.entries(activePreset.vals).map(([k, v]) => `
+      <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-sm">${k}</span>
+          <span class="font-mono font-bold text-base" style="color:#0CAEE6">${v}</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">${PARAM_META[k]}</div>
+      </div>
+    `).join('');
+    document.getElementById('presetNote').textContent = '配置說明：' + activePreset.note;
+  }
+
+  // =========================================================================
+  // 9. TAB SWITCHING, RESIZE & LIVE THEME SYNC
+  // =========================================================================
+  const mainTabs = document.querySelectorAll('.main-tab');
+  const panels = document.querySelectorAll('.tab-panel');
+  mainTabs.forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.tab;
+      mainTabs.forEach(b => {
+        const isAct = b.dataset.tab === target;
+        b.className = `main-tab tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer ${
+          isAct ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)]'
+        }`;
+      });
+      panels.forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + target));
+      if (target === 'simulator') requestAnimationFrame(drawSim);
+      if (target === 'anatomy') requestAnimationFrame(drawAnatomy);
+    };
+  });
+
+  function redrawVisible() {
+    if (!document.getElementById('panel-simulator').classList.contains('hidden')) drawSim();
+    if (!document.getElementById('panel-anatomy').classList.contains('hidden')) drawAnatomy();
+  }
+
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  function syncThemeButton() {
+    if (!themeToggleBtn) return;
+    const isLight = document.documentElement.classList.contains('light');
+    themeToggleBtn.textContent = isLight ? '🌙 深色模式' : '☀️ 淺色模式';
+  }
+  if (themeToggleBtn) {
+    syncThemeButton();
+    themeToggleBtn.addEventListener('click', () => {
+      const nextLight = !document.documentElement.classList.contains('light');
+      document.documentElement.classList.toggle('light', nextLight);
+      try {
+        localStorage.setItem('rsi_pro_theme', nextLight ? 'light' : 'dark');
+      } catch (e) {}
+      syncThemeButton();
+      window.dispatchEvent(new Event('themechange'));
+    });
+  }
+
+  window.addEventListener('resize', redrawVisible);
+  window.addEventListener('themechange', redrawVisible);
+
+  // Initial Render
+  renderScenarioButtons();
+  renderScenarioInfo();
+  renderAnatomyUI();
+  renderDecisionUI();
+  renderPresets();
+  requestAnimationFrame(() => {
+    drawSim();
+  });
+})();
+</script>
+</body>
+</html>
